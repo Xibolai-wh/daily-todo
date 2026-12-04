@@ -1,0 +1,49 @@
+name: Publish PWA to Pages
+
+# 现有 Pages 站点从 main 根目录发布；这里把 pwa/ 作为唯一源码，
+# 自动同步到根目录，避免手工上传 index.html、manifest 和 sw.js 时漏文件。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pwa/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-pwa
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Copy PWA files to Pages root
+        run: |
+          cp pwa/index.html index.html
+          cp pwa/manifest.webmanifest manifest.webmanifest
+          cp pwa/sw.js sw.js
+          cp pwa/version.json version.json
+          cp pwa/icon-180.png icon-180.png
+          cp pwa/icon-192.png icon-192.png
+          cp pwa/icon-512.png icon-512.png
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then
+            echo "PWA root is already up to date."
+            exit 0
+          fi
+          VERSION=$(jq -r .version version.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.webmanifest sw.js version.json icon-180.png icon-192.png icon-512.png
+          git commit -m "Publish PWA v${VERSION} from pwa/"
+          git push
