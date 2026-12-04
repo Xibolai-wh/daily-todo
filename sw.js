@@ -17,7 +17,11 @@ self.addEventListener("install", function(event){
 });
 
 self.addEventListener("message", function(event){
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") self.skipWaiting();
+  if (data.type === "GET_VERSION" && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ type: "VERSION", version: VERSION });
+  }
 });
 
 self.addEventListener("activate", function(event){
