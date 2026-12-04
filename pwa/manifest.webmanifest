@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "每日待办",
+  "short_name": "每日待办",
+  "description": "贴在桌面的每日待办，也能装进手机；任务、主题、背景图跨设备同步。",
+  "version": "1.1.0",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html?mobile=1",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#06130f",
+  "theme_color": "#06130f",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
