@@ -5429,17 +5429,45 @@ html.mobileMode .saveState{font-size:9.5px}
   function initServiceWorker(){
     if (!MOBILE_MODE || !("serviceWorker" in navigator) || location.protocol !== "https:") return;
     var refreshing = false;
+    var prompted = false;
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", function(){
       if (!hadController || refreshing) return;
       refreshing = true;
       location.reload();
     });
+    function workerVersion(worker){
+      return new Promise(function(resolve){
+        var settled = false;
+        var channel;
+        var timer;
+        function finish(value){
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          resolve(String(value || APP_VERSION));
+        }
+        try { channel = new MessageChannel(); } catch (err) { finish(APP_VERSION); return; }
+        channel.port1.onmessage = function(event){
+          var data = event.data || {};
+          if (data.type === "VERSION" && data.version) finish(data.version);
+        };
+        timer = setTimeout(function(){ finish(APP_VERSION); }, 1000);
+        try {
+          worker.postMessage({ type: "GET_VERSION" }, [channel.port2]);
+        } catch (err) {
+          finish(APP_VERSION);
+        }
+      });
+    }
     function promptWorker(worker){
-      if (!worker) return;
-      showToast("新版本 " + APP_VERSION_LABEL + " 已就绪", "刷新", function(){
-        worker.postMessage({ type: "SKIP_WAITING" });
-      }, 15000);
+      if (!worker || prompted) return;
+      prompted = true;
+      workerVersion(worker).then(function(version){
+        showToast("新版本 v" + version + " 已就绪", "刷新", function(){
+          worker.postMessage({ type: "SKIP_WAITING" });
+        }, 15000);
+      });
     }
     window.addEventListener("load", function(){
       navigator.serviceWorker.register("sw.js").then(function(reg){
