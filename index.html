@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
+<meta name="app-version" content="1.0.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -197,6 +198,20 @@ body.hasCustomBg .board{
   color:var(--muted);
   letter-spacing:.04em;
   white-space:nowrap;
+}
+.appVersion{
+  font-family:var(--font-num);
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.05em;
+  color:var(--muted);
+  border:1px solid var(--line-soft);
+  border-radius:999px;
+  padding:3px 7px;
+  opacity:.78;
+  flex:0 0 auto;
+  transform:translateY(-1px);
+  margin-left:-5px;
 }
 .liveClock{
   display:flex;
@@ -1061,6 +1076,18 @@ body.taskDragging *{user-select:none !important;cursor:grabbing !important}
 .menuItem:hover{background:rgba(232,238,230,.06);color:var(--paper)}
 .menuItem.danger{color:var(--danger)}
 .menuSep{height:1px;background:var(--line-soft);margin:5px 8px}
+.menuVersion{
+  padding:7px 12px 5px;
+  color:var(--paper-dim);
+  font-family:var(--font-num);
+  font-size:10px;
+  letter-spacing:.06em;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.menuVersion span{color:rgba(var(--accent-rgb),.9)}
 
 /* ===== 弹窗 ===== */
 .modal{
@@ -1159,6 +1186,15 @@ body.taskDragging *{user-select:none !important;cursor:grabbing !important}
   font-size:12px;
   line-height:1.8;
 }
+.modalVersion{
+  margin:12px 0 0;
+  color:var(--muted);
+  font-family:var(--font-num);
+  font-size:9.5px;
+  letter-spacing:.08em;
+  text-align:right;
+}
+.modalVersion span{color:rgba(var(--accent-rgb),.82)}
 .detailTaskText{
   margin:0 0 16px;
   padding:10px 12px;
@@ -1468,6 +1504,13 @@ body.techSkin .brandSub{
   font-size:9px;
   letter-spacing:.13em;
   color:#7c918e;
+}
+body.techSkin .appVersion{
+  font-family:var(--font-num);
+  color:rgba(var(--accent-rgb),.72);
+  border-color:rgba(var(--accent-rgb),.22);
+  background:rgba(var(--accent-rgb),.045);
+  opacity:1;
 }
 body.techSkin .brandMark{
   border:0;
@@ -2044,6 +2087,7 @@ html.mobileMode .customBg::after{
   background:linear-gradient(180deg,rgba(3,12,16,.08),rgba(3,12,16,.22));
 }
 html.mobileMode .brandSub{display:none}
+html.mobileMode .appVersion{font-size:9px;padding:2px 5px;letter-spacing:.04em}
 html.mobileMode .footerHint{display:none}
 html.mobileMode .taskList{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html.mobileMode .task{grid-template-columns:42px minmax(0,1fr) 27px 27px 32px 32px;min-height:56px}
@@ -2080,6 +2124,7 @@ html.mobileMode .saveState{font-size:9.5px}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
+        <span class="appVersion" data-app-version>v1.0.1</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
       <div class="liveClock" aria-label="当前时间">
@@ -2182,6 +2227,8 @@ html.mobileMode .saveState{font-size:9.5px}
         <button class="menuItem" type="button" data-action="import">导入备份</button>
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
+        <div class="menuSep"></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.0.1</span></div>
       </div>
     </footer>
   </main>
@@ -2212,6 +2259,7 @@ html.mobileMode .saveState{font-size:9.5px}
       <li><span class="stepNum">14</span><span>菜单「视觉主题…」提供 12 套配色（含精密仪表盘、经典暖调，以及深海蓝、石墨灰、青瓷绿、酒红、深林、雾紫、海盐、碳黑、砂丘、暮橙），点一下即时生效并自动记住，任务和布局不变。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.0.1</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2359,6 +2407,8 @@ html.mobileMode .saveState{font-size:9.5px}
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
+  var APP_VERSION = "1.0.1";
+  var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
     data: {},
@@ -5236,6 +5286,14 @@ html.mobileMode .saveState{font-size:9.5px}
   state.selectedDate = todayKey();
   renderClock();
   updateSaveState();
+  function applyAppVersion(){
+    var nodes = document.querySelectorAll("[data-app-version]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = APP_VERSION_LABEL;
+    var meta = document.querySelector('meta[name="app-version"]');
+    if (meta) meta.setAttribute("content", APP_VERSION);
+    document.title = "每日待办 " + APP_VERSION_LABEL;
+  }
+  applyAppVersion();
   hydrateData(function(){
     var rolled = autoRolloverUnfinished();
     if (rolled) persist();

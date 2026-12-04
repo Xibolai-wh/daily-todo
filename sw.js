@@ -1,4 +1,4 @@
-const CACHE = "daily-todo-shell-v1";
+const CACHE = "daily-todo-shell-v1.0.1";
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
