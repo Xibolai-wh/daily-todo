@@ -1,4 +1,5 @@
-const CACHE = "daily-todo-shell-v1.0.1";
+const VERSION = "1.1.0";
+const CACHE = "daily-todo-shell-v" + VERSION;
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -8,12 +9,15 @@ const SHELL = [
 ];
 
 self.addEventListener("install", function(event){
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(function(cache){
       return cache.addAll(SHELL);
     }).catch(function(){})
   );
+});
+
+self.addEventListener("message", function(event){
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", function(event){

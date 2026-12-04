@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0",
+  "versionCode": 110,
+  "build": "2026-12-04",
+  "channel": "stable",
+  "notes": "版本单一来源、自动发布与自检、PWA 更新提示、云同步断网重试、安卓 APK 版本补齐"
+}
