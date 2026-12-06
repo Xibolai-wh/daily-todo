@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.1">
+<meta name="app-version" content="1.1.3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -2166,6 +2166,321 @@ html.mobileMode .saveState{font-size:9.5px}
   .board{padding-top:calc(13px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .cloudBar{display:flex}
 }
+
+/* ===== v1.1.2 主题 / 布局 / 模板 ===== */
+body[data-theme="paper"]{color-scheme:light}
+body[data-theme="amber"],
+body[data-theme="contrast"]{color-scheme:dark}
+body[data-theme="paper"] .board{
+  box-shadow:0 24px 64px rgba(85,65,40,.18),0 1px 0 rgba(255,255,255,.7) inset,0 0 0 1px rgba(120,100,70,.08);
+}
+body[data-theme="paper"] .navBtn,
+body[data-theme="paper"] .filterChip,
+body[data-theme="paper"] .listCount,
+body[data-theme="paper"] .searchToggle,
+body[data-theme="paper"] .trendLegend,
+body[data-theme="paper"] .footerHint,
+body[data-theme="paper"] .saveState,
+body[data-theme="paper"] .cloudBar,
+body[data-theme="paper"] .bgBtn,
+body[data-theme="paper"] .menuBtn,
+body[data-theme="paper"] .rollTag,
+body[data-theme="paper"] .focusTag,
+body[data-theme="paper"] .dateTag,
+body[data-theme="paper"] .noteTag,
+body[data-theme="paper"] .taskLinkTag{color:#66736c}
+body[data-theme="paper"] .addInput,
+body[data-theme="paper"] .searchInput{background:rgba(255,255,255,.72);color:var(--paper);border-color:#d8cdbb}
+body[data-theme="paper"] .addInput::placeholder,
+body[data-theme="paper"] .searchInput::placeholder{color:#8b948c}
+body[data-theme="paper"] .addInput:focus{background:#fffdf8}
+body[data-theme="paper"] .addBtn{color:#fff8ec;background:#a3612f;border-color:#a3612f}
+body[data-theme="paper"] .addBtn:hover{background:#b8733c;border-color:#b8733c}
+body[data-theme="paper"] .themeCard,
+body[data-theme="paper"] .layoutCard,
+body[data-theme="paper"] .templateCard{background:rgba(31,43,39,.035)}
+body[data-theme="paper"] .task.done .taskText{color:#7d8a82}
+body[data-theme="paper"] .checkBox{border-color:#8d9a91}
+body[data-theme="paper"] .taskList::-webkit-scrollbar-thumb{background:#b7ab97}
+body[data-theme="paper"] .modal{background:rgba(60,50,38,.38)}
+body[data-theme="paper"] .modalCard{box-shadow:0 22px 60px rgba(60,45,30,.28)}
+body[data-theme="paper"] .menuPanel,
+body[data-theme="paper"] .modalCard{background:var(--panel-solid)}
+body[data-theme="paper"] .customBg::after{background:linear-gradient(90deg,rgba(250,245,235,.18),rgba(250,245,235,.02))}
+
+/* 布局：今日聚焦 */
+body.layoutFocus .board{width:min(560px,44vw)}
+body.layoutFocus .trendStrip{display:none}
+body.layoutFocus .brandSub{display:none}
+body.layoutFocus .dayNum{font-size:72px}
+body.layoutFocus .listHead{padding-top:10px}
+body.layoutFocus .addInput{height:50px;font-size:17px}
+body.layoutFocus .workRail,
+body.layoutFocus .weekBoard{display:none!important}
+body.layoutFocus .taskList{flex:1 1 auto}
+
+/* 布局：工作台 */
+body.layoutWorkbench .board{
+  width:min(960px,84vw);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 228px;
+  grid-template-rows:auto auto auto auto auto minmax(120px,1fr) auto auto;
+  column-gap:24px;
+  align-content:stretch;
+}
+html:not(.widgetMode) body.layoutWorkbench .board{height:min(820px,calc(100vh - 112px))}
+html.widgetMode body.layoutWorkbench .board{height:100vh}
+body.layoutWorkbench .topbar{grid-column:1/-1;grid-row:1}
+body.layoutWorkbench .dateNav{grid-column:1/-1;grid-row:2}
+body.layoutWorkbench .trendStrip{grid-column:1;grid-row:3}
+body.layoutWorkbench .listHead{grid-column:1;grid-row:4}
+body.layoutWorkbench .searchRow{grid-column:1;grid-row:5}
+body.layoutWorkbench .taskList{grid-column:1;grid-row:6;min-height:0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
+body.layoutWorkbench .addForm{grid-column:1;grid-row:7}
+body.layoutWorkbench .footer{grid-column:1/-1;grid-row:8}
+body.layoutWorkbench .workRail{
+  display:flex;
+  grid-column:2;
+  grid-row:3 / span 4;
+  flex-direction:column;
+  gap:9px;
+  min-width:0;
+  padding:8px 0 4px 18px;
+  border-left:1px solid var(--line-soft);
+  overflow:auto;
+}
+.workRail{display:none}
+.railBlock{
+  padding:10px 11px;
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  background:rgba(255,255,255,.022);
+}
+.railKicker{
+  display:block;
+  margin-bottom:7px;
+  font-family:var(--font-num);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  color:var(--accent);
+}
+.railBig{
+  display:block;
+  font-family:var(--font-num);
+  font-size:25px;
+  line-height:1;
+  letter-spacing:.02em;
+  color:var(--paper);
+}
+.railBar{height:3px;margin:8px 0 6px;background:var(--line);overflow:hidden;border-radius:2px}
+.railBar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.railMeta{display:block;font-size:9.5px;line-height:1.6;color:var(--muted)}
+.railAction{
+  width:100%;
+  margin-top:5px;
+  padding:7px 8px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:transparent;
+  color:var(--paper-dim);
+  font:inherit;
+  font-size:10.5px;
+  text-align:left;
+  cursor:pointer;
+}
+.railAction:hover{border-color:rgba(var(--accent-rgb),.55);color:var(--accent);background:rgba(var(--accent-rgb),.06)}
+.railLayouts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.railLayouts button{
+  padding:6px 2px;
+  border:1px solid var(--line);
+  border-radius:2px;
+  background:transparent;
+  color:var(--muted);
+  font:inherit;
+  font-size:9.5px;
+  cursor:pointer;
+}
+.railLayouts button.active,
+.railLayouts button:hover{border-color:rgba(var(--accent-rgb),.6);color:var(--accent);background:rgba(var(--accent-rgb),.07)}
+
+/* 布局：周计划 */
+body.layoutWeek .board{width:min(1120px,90vw)}
+html:not(.widgetMode) body.layoutWeek .board{height:min(840px,calc(100vh - 112px))}
+html.widgetMode body.layoutWeek .board{height:100vh}
+body.layoutWeek .trendStrip,
+body.layoutWeek .listHead,
+body.layoutWeek .searchRow,
+body.layoutWeek .taskList,
+body.layoutWeek .workRail{display:none!important}
+body.layoutWeek .weekBoard{display:grid}
+.weekBoard{
+  display:none;
+  flex:1 1 auto;
+  min-height:240px;
+  grid-template-columns:repeat(7,minmax(96px,1fr));
+  gap:7px;
+  padding:12px 0 8px;
+  overflow:auto;
+}
+.weekBoard[hidden]{display:none!important}
+.weekCol{
+  min-width:0;
+  min-height:190px;
+  display:flex;
+  flex-direction:column;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:rgba(255,255,255,.018);
+  overflow:hidden;
+}
+.weekCol.active{border-color:rgba(var(--accent-rgb),.72);background:rgba(var(--accent-rgb),.055)}
+.weekCol.dropTarget{border-color:var(--accent);background:rgba(var(--accent-rgb),.10)}
+.weekColHead{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:5px;
+  width:100%;
+  padding:9px 8px 7px;
+  border:0;
+  border-bottom:1px solid var(--line-soft);
+  background:transparent;
+  color:var(--paper-dim);
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.weekColHead:hover{background:rgba(var(--accent-rgb),.055)}
+.weekDayName{font-size:10px;letter-spacing:.08em;color:var(--accent)}
+.weekDayNum{font-family:var(--font-num);font-size:12px;letter-spacing:.02em}
+.weekCount{font-family:var(--font-num);font-size:8.5px;color:var(--muted)}
+.weekTaskList{display:flex;flex-direction:column;gap:4px;padding:5px;overflow:auto;flex:1 1 auto;min-height:0}
+.weekTask{
+  display:grid;
+  grid-template-columns:13px minmax(0,1fr);
+  gap:5px;
+  align-items:start;
+  padding:5px 4px;
+  border:1px solid transparent;
+  border-radius:2px;
+  background:rgba(255,255,255,.022);
+  cursor:grab;
+}
+.weekTask:hover{border-color:rgba(var(--accent-rgb),.32);background:rgba(var(--accent-rgb),.05)}
+.weekTask.done{opacity:.55}
+.weekTask.dragging{opacity:.35}
+.weekCheck{
+  width:13px;height:13px;padding:0;margin-top:1px;
+  border:1px solid var(--line);border-radius:50%;background:transparent;
+  display:grid;place-items:center;cursor:pointer;color:var(--paper);
+}
+.weekCheck svg{width:8px;height:8px;opacity:0}
+.weekTask.done .weekCheck{background:var(--accent);border-color:var(--accent);color:#10242a}
+.weekTask.done .weekCheck svg{opacity:1}
+.weekTaskText{
+  font-size:10.5px;line-height:1.4;color:var(--paper-dim);
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.weekTask.done .weekTaskText{text-decoration:line-through;color:var(--muted)}
+.weekTask.important .weekTaskText{color:var(--accent)}
+.weekEmpty{padding:8px 4px;font-size:9.5px;color:var(--muted);line-height:1.5}
+.weekAdd{
+  margin:0 5px 5px;padding:4px;border:1px dashed var(--line);border-radius:2px;
+  background:transparent;color:var(--muted);font:inherit;font-size:9.5px;cursor:pointer;
+}
+.weekAdd:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 模板 / 检查清单 */
+.taskChecklist{
+  display:flex;flex-direction:column;gap:1px;
+  margin:4px 0 2px;padding:4px 0 0;border-top:1px dashed var(--line-soft);
+}
+.taskCheckItem{
+  display:flex;align-items:flex-start;gap:5px;
+  padding:1px 0;border:0;background:transparent;
+  color:var(--paper-dim);font-family:inherit;font-size:11px;font-weight:500;line-height:1.5;text-align:left;cursor:pointer;opacity:1;
+}
+.taskCheckText{color:inherit}
+.taskCheckItem:hover{color:var(--accent)}
+.taskCheckBox{
+  width:11px;height:11px;flex:0 0 auto;margin-top:2px;
+  border:1px solid var(--muted);border-radius:2px;display:grid;place-items:center;opacity:.72;
+}
+.taskCheckItem.done .taskCheckBox{opacity:1}
+body[data-theme="paper"] .taskCheckItem{color:#34423b}
+body[data-theme="paper"] .taskCheckItem.done .taskCheckText{color:#5f6d65}
+.taskCheckBox svg{width:7px;height:7px;opacity:0;color:#10242a}
+.taskCheckItem.done .taskCheckBox{background:var(--accent);border-color:var(--accent)}
+.taskCheckItem.done .taskCheckBox svg{opacity:1}
+.taskCheckItem.done .taskCheckText{color:var(--muted);text-decoration:line-through}
+.taskCheckProgress{
+  margin-left:auto;font-family:var(--font-num);font-size:8.5px;color:var(--muted);
+}
+.taskChecklistHead{display:flex;align-items:center;gap:5px;font-size:8.5px;letter-spacing:.08em;color:var(--accent);margin-bottom:1px}
+
+.modalSectionTitle{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:14px 0 7px;font-size:10px;letter-spacing:.10em;color:var(--accent);
+}
+.modalSectionTitle span:last-child{font-size:9px;letter-spacing:.03em;color:var(--muted)}
+.layoutGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.layoutCard{
+  padding:10px 9px;border:1px solid var(--line);border-radius:var(--radius);
+  background:rgba(255,255,255,.02);color:var(--paper-dim);font:inherit;text-align:left;cursor:pointer;
+}
+.layoutCard:hover{border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.06)}
+.layoutCard.active{border-color:rgba(var(--accent-rgb),.82);background:rgba(var(--accent-rgb),.1);color:var(--paper)}
+.layoutCard strong{display:block;font-size:11.5px;font-weight:600;letter-spacing:.03em;margin-bottom:4px}
+.layoutCard small{display:block;font-size:9px;line-height:1.45;color:var(--muted)}
+.layoutCard.active small{color:var(--paper-dim)}
+.templateGrid{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.templateCard{
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start;
+  padding:11px;border:1px solid var(--line);border-radius:var(--radius);
+  background:rgba(255,255,255,.02);
+}
+.templateCard:hover{border-color:rgba(var(--accent-rgb),.42);background:rgba(var(--accent-rgb),.045)}
+.templateIcon{
+  width:36px;height:36px;display:grid;place-items:center;
+  border:1px solid rgba(var(--accent-rgb),.35);border-radius:var(--radius);
+  color:var(--accent);font-family:var(--font-num);font-size:15px;
+}
+.templateBody{min-width:0}
+.templateName{display:block;font-size:12px;font-weight:600;color:var(--paper);letter-spacing:.03em}
+.templateDesc{display:block;margin-top:3px;font-size:10px;line-height:1.5;color:var(--muted)}
+.templateSteps{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.templateStep{
+  padding:2px 5px;border:1px solid var(--line-soft);border-radius:2px;
+  font-size:8.5px;color:var(--paper-dim);
+}
+.templateUse{
+  align-self:center;padding:7px 10px;border:1px solid var(--accent);border-radius:3px;
+  background:transparent;color:var(--accent);font:inherit;font-size:10px;cursor:pointer;white-space:nowrap;
+}
+.templateUse:hover{background:rgba(var(--accent-rgb),.12)}
+
+html.mobileMode body.layoutWorkbench .board,
+html.mobileMode body.layoutWeek .board{display:flex;width:100%;height:auto}
+html.mobileMode .workRail,
+html.mobileMode .weekBoard{display:none!important}
+html.mobileMode body.layoutWeek .trendStrip{display:grid!important}
+html.mobileMode body.layoutWeek .listHead{display:flex!important}
+html.mobileMode body.layoutWeek .taskList{display:block!important}
+html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
+
+@media (max-width:760px){
+  body.layoutFocus .board{width:min(94vw,560px)}
+  body.layoutWeek .board{width:min(94vw,1120px)}
+}
+@media (max-width:760px) and (min-width:560px){
+  body.layoutWorkbench .board{display:grid;width:min(100vw,760px);grid-template-columns:minmax(0,1fr) 190px;column-gap:14px}
+  body.layoutWorkbench .workRail{display:flex!important;padding-left:12px}
+  body.layoutWorkbench .railBlock{padding:9px}
+}
+@media (max-width:559px){
+  body.layoutWorkbench .board{display:flex;width:min(94vw,640px)}
+  body.layoutWorkbench .workRail{display:none!important}
+}
 </style>
 </head>
 <body class="refine">
@@ -2176,7 +2491,7 @@ html.mobileMode .saveState{font-size:9.5px}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.1</span>
+        <span class="appVersion" data-app-version>v1.1.3</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
       <div class="liveClock" aria-label="当前时间">
@@ -2222,6 +2537,31 @@ html.mobileMode .saveState{font-size:9.5px}
       <div class="trendBars" id="trendBars"></div>
     </div>
 
+    <aside class="workRail" id="workRail" aria-label="工作台概览">
+      <div class="railBlock">
+        <span class="railKicker">TODAY · 今日</span>
+        <strong class="railBig" id="railDone">0/0</strong>
+        <div class="railBar"><i id="railBarFill"></i></div>
+        <span class="railMeta" id="railMeta">0 条未完成 · 0 分钟专注</span>
+      </div>
+      <div class="railBlock">
+        <span class="railKicker">TEMPLATES · 模板</span>
+        <button class="railAction" type="button" data-template-id="handover">班会 / 交接班</button>
+        <button class="railAction" type="button" data-template-id="sop">SOP 变更</button>
+        <button class="railAction" type="button" data-template-id="inspection">设备点检</button>
+      </div>
+      <div class="railBlock">
+        <span class="railKicker">LAYOUT · 布局</span>
+        <div class="railLayouts" id="railLayouts">
+          <button type="button" data-layout-id="focus">聚焦</button>
+          <button type="button" data-layout-id="workbench">工作台</button>
+          <button type="button" data-layout-id="week">周计划</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="weekBoard" id="weekBoard" aria-label="周计划" hidden></section>
+
     <div class="listHead">
       <span class="listTitle" id="listTitle">今日清单</span>
       <div class="filterGroup" id="filterGroup" role="group" aria-label="筛选任务">
@@ -2265,7 +2605,8 @@ html.mobileMode .saveState{font-size:9.5px}
       <div class="menuPanel" id="menuPanel" hidden>
         <button class="menuItem" type="button" data-action="background">更换背景图片</button>
         <button class="menuItem" type="button" data-action="backgroundReset">恢复默认背景</button>
-        <button class="menuItem" type="button" data-action="theme" id="themeMenuItem">视觉主题…</button>
+        <button class="menuItem" type="button" data-action="theme" id="themeMenuItem">外观与布局…</button>
+        <button class="menuItem" type="button" data-action="templates" id="templateMenuItem">从模板新建…</button>
         <button class="menuItem" type="button" data-action="cloud" id="cloudMenuItem">云同步…</button>
         <div class="menuSep"></div>
         <button class="menuItem" type="button" data-action="rollover">顺延到指定日期…</button>
@@ -2280,7 +2621,7 @@ html.mobileMode .saveState{font-size:9.5px}
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.1</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.3</span></div>
       </div>
     </footer>
   </main>
@@ -2308,10 +2649,11 @@ html.mobileMode .saveState{font-size:9.5px}
       <li><span class="stepNum">11</span><span>菜单「批量粘贴多条任务」可从微信或 Excel 一次粘贴多行，每行生成一条任务，自动去掉序号和项目符号。任务右侧的便签按钮可添加备注、网页链接或本地文件路径。</span></li>
       <li><span class="stepNum">12</span><span>日期下方的 <code>7D</code> 小条显示最近 7 天完成数（琥珀）与专注用时（青绿），随选中日期自动变化。拖动面板靠近屏幕边缘后松开，会自动贴合当前屏幕的工作区边缘。</span></li>
       <li><span class="stepNum">13</span><span>点 <code>7D</code> 条里的任意一天可直接切换到该日期。菜单「导出本周明细 CSV」会按当前日期所在周（周一至周日）导出日期、星期、任务、状态、专注分钟、备注和链接，可直接用 Excel 或 WPS 打开。</span></li>
-      <li><span class="stepNum">14</span><span>菜单「视觉主题…」提供 12 套配色（含精密仪表盘、经典暖调，以及深海蓝、石墨灰、青瓷绿、酒红、深林、雾紫、海盐、碳黑、砂丘、暮橙），点一下即时生效并自动记住，任务和布局不变。</span></li>
+      <li><span class="stepNum">14</span><span>菜单「外观与布局…」提供 15 套配色（原 12 套，加日间纸感、夜班琥珀、高对比黑）和 3 种桌面布局（今日聚焦、工作台、周计划）。配色和布局分开选择，立即生效并自动记住，任务数据不变。</span></li>
+      <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.1</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.3</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2360,15 +2702,34 @@ html.mobileMode .saveState{font-size:9.5px}
 <div class="modal" id="themeModal" hidden>
   <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
     <div class="modalHead">
-      <h2 class="modalTitle" id="themeTitle">视觉主题</h2>
+      <h2 class="modalTitle" id="themeTitle">外观与布局</h2>
       <button class="modalClose" id="themeClose" type="button" aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p class="batchHint">点选即时生效，自动记住；只改配色，任务和布局不变。</p>
+    <p class="batchHint">配色和桌面布局分开选择，组合后自动记住；任务、模板和现有数据不变。</p>
+    <div class="modalSectionTitle"><span>配色主题</span><span id="themeCurrentLabel">当前：精密仪表盘</span></div>
     <div class="themeGrid" id="themeGrid"></div>
+    <div class="modalSectionTitle"><span>桌面布局</span><span>切换后立即生效</span></div>
+    <div class="layoutGrid" id="layoutGrid"></div>
     <div class="modalActions">
       <button class="modalBtn" id="themeDone" type="button">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="templateModal" hidden>
+  <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="templateTitle">
+    <div class="modalHead">
+      <h2 class="modalTitle" id="templateTitle">从模板新建</h2>
+      <button class="modalClose" id="templateClose" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="batchHint">模板会生成一条带检查清单的任务，创建后可以直接改标题、备注和勾选步骤。</p>
+    <div class="templateGrid" id="templateGrid"></div>
+    <div class="modalActions">
+      <button class="modalBtn" id="templateCancel" type="button">取消</button>
     </div>
   </div>
 </div>
@@ -2461,18 +2822,20 @@ html.mobileMode .saveState{font-size:9.5px}
   var DELETED_KEY = "daily-todo-panel.deleted.v1";
   var SETTINGS_KEY = "daily-todo-panel.settings.v2";
   var THEME_KEY = "daily-todo-panel.theme.v1";
+  var LAYOUT_KEY = "daily-todo-panel.layout.v1";
   var API_URL = "http://127.0.0.1:8765/api/data";
   var BG_API = "http://127.0.0.1:8765/api/background";
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.1";
+  var APP_VERSION = "1.1.3";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
     data: {},
     deleted: {},
-    settings: { theme: "tech", background: "", updatedAt: 0 },
+    settings: { theme: "tech", background: "", layout: "workbench", updatedAt: 0 },
+    layout: "workbench",
     dataUpdatedAt: 0,
     settingsUpdatedAt: 0,
     resetAt: 0,
@@ -2546,6 +2909,7 @@ html.mobileMode .saveState{font-size:9.5px}
     menuPanel: document.getElementById("menuPanel"),
     bgBtn: document.getElementById("bgBtn"),
     themeMenuItem: document.getElementById("themeMenuItem"),
+    templateMenuItem: document.getElementById("templateMenuItem"),
     customBg: document.getElementById("customBg"),
     backgroundFile: document.getElementById("backgroundFile"),
     helpModal: document.getElementById("helpModal"),
@@ -2553,7 +2917,18 @@ html.mobileMode .saveState{font-size:9.5px}
     themeModal: document.getElementById("themeModal"),
     themeClose: document.getElementById("themeClose"),
     themeGrid: document.getElementById("themeGrid"),
+    themeCurrentLabel: document.getElementById("themeCurrentLabel"),
+    layoutGrid: document.getElementById("layoutGrid"),
     themeDone: document.getElementById("themeDone"),
+    templateModal: document.getElementById("templateModal"),
+    templateClose: document.getElementById("templateClose"),
+    templateGrid: document.getElementById("templateGrid"),
+    templateCancel: document.getElementById("templateCancel"),
+    weekBoard: document.getElementById("weekBoard"),
+    railDone: document.getElementById("railDone"),
+    railBarFill: document.getElementById("railBarFill"),
+    railMeta: document.getElementById("railMeta"),
+    railLayouts: document.getElementById("railLayouts"),
     importFile: document.getElementById("importFile"),
     cloudBar: document.getElementById("cloudBar"),
     cloudDot: document.getElementById("cloudDot"),
@@ -2677,10 +3052,94 @@ html.mobileMode .saveState{font-size:9.5px}
       "--glow-a":"rgba(240,130,70,.12)","--glow-b":"rgba(160,70,40,.12)",
       "--surface-a":"rgba(42,23,16,.98)","--surface-b":"rgba(33,18,12,.97)","--surface-c":"rgba(24,13,9,.97)",
       "--panel-solid":"#372016","--panel-border":"#57392b","--board-border":"#5a3c2e","--grid":"rgba(246,230,215,.015)"
+    } },
+    { id:"paper", name:"日间纸感", dots:["#e7dfd1","#fbf6ec","#a3612f"], vars:{
+      "--bg":"#e7dfd1","--bg-2":"#f3ecdf","--panel":"#fbf6ec","--panel-2":"#f6efe3",
+      "--paper":"#1f2b27","--paper-dim":"#34423b","--muted":"#5f6d65","--line":"#cec4b3",
+      "--line-soft":"rgba(31,43,39,.10)","--accent":"#a3612f","--accent-deep":"#7c4520",
+      "--accent-rgb":"163,97,47","--sage":"#5f8572","--danger":"#b34b3b","--radius":"6px",
+      "--glow-a":"rgba(213,176,130,.22)","--glow-b":"rgba(130,167,146,.14)",
+      "--surface-a":"rgba(255,251,244,.98)","--surface-b":"rgba(250,244,234,.98)","--surface-c":"rgba(242,233,219,.98)",
+      "--panel-solid":"#fbf6ec","--panel-border":"#d8cdbb","--board-border":"#d4c9b8","--grid":"rgba(31,43,39,.028)"
+    } },
+    { id:"amber", name:"夜班琥珀", dots:["#070604","#1b130b","#f2a33c"], vars:{
+      "--bg":"#070604","--bg-2":"#120d08","--panel":"#1b130b","--panel-2":"#25190e",
+      "--paper":"#f7e8d0","--paper-dim":"#d9bf9d","--muted":"#a78c6d","--line":"#3b2a19",
+      "--line-soft":"rgba(247,232,208,.10)","--accent":"#f2a33c","--accent-deep":"#b56a1e",
+      "--accent-rgb":"242,163,60","--sage":"#b9a06f","--danger":"#e06a4c","--radius":"4px",
+      "--glow-a":"rgba(242,163,60,.12)","--glow-b":"rgba(120,70,20,.16)",
+      "--surface-a":"rgba(31,21,12,.98)","--surface-b":"rgba(24,16,9,.97)","--surface-c":"rgba(16,11,6,.97)",
+      "--panel-solid":"#1b130b","--panel-border":"#4a3520","--board-border":"#4e3822","--grid":"rgba(247,232,208,.016)"
+    } },
+    { id:"contrast", name:"高对比黑", dots:["#000000","#0b0b0b","#ffd400"], vars:{
+      "--bg":"#000000","--bg-2":"#050505","--panel":"#0b0b0b","--panel-2":"#121212",
+      "--paper":"#ffffff","--paper-dim":"#e8e8e8","--muted":"#bdbdbd","--line":"#4d4d4d",
+      "--line-soft":"rgba(255,255,255,.20)","--accent":"#ffd400","--accent-deep":"#c7a500",
+      "--accent-rgb":"255,212,0","--sage":"#9be36d","--danger":"#ff5f52","--radius":"0px",
+      "--glow-a":"rgba(255,212,0,.07)","--glow-b":"rgba(255,255,255,.04)",
+      "--surface-a":"rgba(11,11,11,.99)","--surface-b":"rgba(5,5,5,.99)","--surface-c":"rgba(0,0,0,.99)",
+      "--panel-solid":"#0b0b0b","--panel-border":"#5a5a5a","--board-border":"#6a6a6a","--grid":"rgba(255,255,255,.035)"
     } }
   ];
   var THEME_VAR_KEYS = ["--bg","--bg-2","--panel","--panel-2","--paper","--paper-dim","--muted","--line","--line-soft","--accent","--accent-deep","--accent-rgb","--sage","--danger","--radius","--glow-a","--glow-b","--surface-a","--surface-b","--surface-c","--panel-solid","--panel-border","--board-border","--grid"];
   var currentThemeId = "tech";
+
+  var LAYOUTS = [
+    { id:"focus", name:"今日聚焦", desc:"窄面板，只保留今天和输入框" },
+    { id:"workbench", name:"工作台", desc:"任务列表 + 右侧概览与模板" },
+    { id:"week", name:"周计划", desc:"7 天并排，可拖拽改日期" }
+  ];
+  var currentLayoutId = "workbench";
+
+  var TASK_TEMPLATES = [
+    {
+      id:"handover",
+      name:"班会 / 交接班",
+      icon:"班",
+      desc:"把未完成、异常、待跟进、设备状态和安全事项一次交接清楚。",
+      title:"班会/交接班 · {date}",
+      note:"未完成：\n异常/停机：\n待跟进：\n设备状态：\n安全事项：",
+      checklist:[
+        "昨日未完成事项交接",
+        "今日重点与计划确认",
+        "异常/停机事项说明",
+        "设备、治具、物料状态",
+        "人员与安全事项"
+      ]
+    },
+    {
+      id:"sop",
+      name:"SOP 变更",
+      icon:"SOP",
+      desc:"按受控文件流程走：起草、会签、审批、培训、发布、旧版回收。",
+      title:"SOP 变更 · 文件编号",
+      note:"文件编号：\n当前版本：\n变更内容：\n生效日期：\n培训范围：\n审批人：",
+      checklist:[
+        "起草变更内容",
+        "部门会签",
+        "主管审批",
+        "培训/宣导",
+        "发布并替换旧版",
+        "旧版回收确认"
+      ]
+    },
+    {
+      id:"inspection",
+      name:"设备点检",
+      icon:"点",
+      desc:"开机前、运行中、停机后逐项确认，异常直接留在任务里。",
+      title:"设备点检 · 设备编号",
+      note:"设备编号：\n班次：\n点检人：\n异常记录：",
+      checklist:[
+        "开机前安全检查",
+        "气源/电源/真空确认",
+        "砂泵/喷嘴/管路检查",
+        "运行参数确认",
+        "停机清洁与复位",
+        "异常记录与上报"
+      ]
+    }
+  ];
 
   function themeById(id){
     for (var i = 0; i < THEMES.length; i++) {
@@ -2716,10 +3175,42 @@ html.mobileMode .saveState{font-size:9.5px}
     }
   }
 
+  function layoutById(id){
+    for (var i = 0; i < LAYOUTS.length; i++) {
+      if (LAYOUTS[i].id === id) return LAYOUTS[i];
+    }
+    return LAYOUTS[1];
+  }
+
+  function updateLayoutUI(){
+    var layout = layoutById(currentLayoutId);
+    var cls = "layout" + layout.id.charAt(0).toUpperCase() + layout.id.slice(1);
+    ["layoutFocus","layoutWorkbench","layoutWeek"].forEach(function(name){
+      document.body.classList.toggle(name, name === cls);
+    });
+    var cards = document.querySelectorAll("[data-layout-id]");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle("active", cards[i].getAttribute("data-layout-id") === layout.id);
+    }
+    if (els.weekBoard) els.weekBoard.hidden = layout.id !== "week";
+  }
+
+  function applyLayout(id, persist){
+    var layout = layoutById(id);
+    currentLayoutId = layout.id;
+    state.layout = layout.id;
+    state.settings.layout = layout.id;
+    updateLayoutUI();
+    if (persist) {
+      try { localStorage.setItem(LAYOUT_KEY, layout.id); } catch (err) {}
+      if (state.booted) saveLocalData();
+    }
+    if (state.booted) renderAll();
+  }
+
   function keyOf(date){
     return date.getFullYear() + "-" + pad(date.getMonth()+1) + "-" + pad(date.getDate());
   }
-
   function parseKey(key){
     var p = key.split("-").map(Number);
     return new Date(p[0], p[1]-1, p[2]);
@@ -2759,7 +3250,8 @@ html.mobileMode .saveState{font-size:9.5px}
     var pack = {
       data: {},
       deleted: {},
-      settings: { theme: "tech", background: "", updatedAt: 0 },
+      settings: { theme: "tech", background: "", layout: "workbench", updatedAt: 0 },
+      layout: "workbench",
       updatedAt: 0,
       dataUpdatedAt: 0,
       settingsUpdatedAt: 0,
@@ -2786,6 +3278,7 @@ html.mobileMode .saveState{font-size:9.5px}
         if (s && typeof s === "object") {
           if (s.theme) pack.settings.theme = String(s.theme);
           if (typeof s.background === "string") pack.settings.background = s.background;
+          if (s.layout) pack.layout = String(s.layout);
           pack.settingsUpdatedAt = Number(s.settingsUpdatedAt || s.updatedAt) || 0;
           pack.dataUpdatedAt = Number(s.dataUpdatedAt) || 0;
           pack.resetAt = Number(s.resetAt) || 0;
@@ -2793,6 +3286,10 @@ html.mobileMode .saveState{font-size:9.5px}
         }
       }
       if (!pack.dataUpdatedAt) pack.dataUpdatedAt = pack.updatedAt;
+      try {
+        var layoutRaw = localStorage.getItem(LAYOUT_KEY);
+        if (layoutRaw) pack.layout = layoutRaw;
+      } catch (err) {}
     } catch (err) {}
     return pack;
   }
@@ -2805,10 +3302,12 @@ html.mobileMode .saveState{font-size:9.5px}
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
         theme: state.settings.theme,
         background: state.settings.background || "",
+        layout: state.layout || "workbench",
         updatedAt: state.settingsUpdatedAt || 0,
         dataUpdatedAt: state.dataUpdatedAt || 0,
         resetAt: state.resetAt || 0
       }));
+      localStorage.setItem(LAYOUT_KEY, state.layout || "workbench");
       return true;
     } catch (err) {
       return false;
@@ -3056,6 +3555,22 @@ html.mobileMode .saveState{font-size:9.5px}
     }
   }
 
+  function normalizeChecklist(raw){
+    var out = [];
+    if (!Array.isArray(raw)) return out;
+    raw.slice(0,30).forEach(function(item){
+      if (!item || typeof item !== "object") return;
+      var text = typeof item.text === "string" ? item.text.trim().slice(0,120) : "";
+      if (!text) return;
+      out.push({
+        id: typeof item.id === "string" && item.id ? item.id : uid(),
+        text: text,
+        done: !!item.done
+      });
+    });
+    return out;
+  }
+
   function normalizeTask(t){
     var text = typeof t.text === "string" ? t.text.trim() : "";
     if (!text) return null;
@@ -3072,6 +3587,7 @@ html.mobileMode .saveState{font-size:9.5px}
       updatedAt: Number(t.updatedAt) || (typeof t.createdAt === "number" ? t.createdAt : Date.now()),
       note: note,
       link: link,
+      checklist: normalizeChecklist(t.checklist),
       focusTotal: isFinite(focusTotal) && focusTotal > 0 ? Math.floor(focusTotal) : 0,
       focusStartedAt: 0
     };
@@ -3093,6 +3609,7 @@ html.mobileMode .saveState{font-size:9.5px}
       updatedAt: Date.now(),
       note: "",
       link: "",
+      checklist: [],
       focusTotal: 0,
       focusStartedAt: 0
     };
@@ -3239,9 +3756,11 @@ html.mobileMode .saveState{font-size:9.5px}
     var local = localPack.data;
     state.deleted = localPack.deleted || {};
     state.settings = localPack.settings || state.settings;
+    state.layout = localPack.layout || state.settings.layout || "workbench";
     state.dataUpdatedAt = localPack.dataUpdatedAt || 0;
     state.settingsUpdatedAt = localPack.settingsUpdatedAt || 0;
     state.resetAt = localPack.resetAt || 0;
+    applyLayout(state.layout, false);
     if (state.settings && state.settings.theme) {
       try { applyTheme(state.settings.theme, false); } catch (err) {}
     }
@@ -3398,6 +3917,33 @@ html.mobileMode .saveState{font-size:9.5px}
     if (dragTaskRow && dragPointerId === ev.pointerId) finishTaskDrag(false);
   });
 
+  function appendTaskChecklist(task, body){
+    if (!Array.isArray(task.checklist) || !task.checklist.length) return;
+    var wrap = document.createElement("div");
+    wrap.className = "taskChecklist";
+    var done = task.checklist.filter(function(item){ return item.done; }).length;
+    var head = document.createElement("div");
+    head.className = "taskChecklistHead";
+    head.innerHTML = '<span>CHECKLIST</span><span class="taskCheckProgress">' + done + '/' + task.checklist.length + '</span>';
+    wrap.appendChild(head);
+    task.checklist.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "taskCheckItem" + (item.done ? " done" : "");
+      btn.innerHTML = '<span class="taskCheckBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span class="taskCheckText"></span>';
+      btn.querySelector(".taskCheckText").textContent = item.text;
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        item.done = !item.done;
+        task.updatedAt = Date.now();
+        persist();
+        renderAll();
+      });
+      wrap.appendChild(btn);
+    });
+    body.appendChild(wrap);
+  }
+
   function makeTaskRow(task, index, dateKey, canReorder){
     var row = document.createElement("div");
     row.className = "task" + (task.done ? " done" : "") + (task.important ? " isImportant" : "") + (task.focusStartedAt ? " focusing" : "");
@@ -3534,6 +4080,7 @@ html.mobileMode .saveState{font-size:9.5px}
 
     body.appendChild(text);
     body.appendChild(meta);
+    appendTaskChecklist(task, body);
 
     var focusBtn = document.createElement("button");
     focusBtn.type = "button";
@@ -3595,6 +4142,142 @@ html.mobileMode .saveState{font-size:9.5px}
     row.appendChild(flag);
     row.appendChild(del);
     return row;
+  }
+
+  function selectDate(key){
+    if (!key || key === state.selectedDate) return;
+    if (state.searchQuery || state.searchOpen) clearSearchView();
+    state.selectedDate = key;
+    renderAll();
+  }
+
+  function moveTaskToDate(taskId, fromKey, toKey){
+    if (!taskId || !fromKey || !toKey || fromKey === toKey) return;
+    var from = state.data[fromKey];
+    if (!Array.isArray(from)) return;
+    var at = from.findIndex(function(t){ return t.id === taskId; });
+    if (at < 0) return;
+    var task = from.splice(at, 1)[0];
+    task.updatedAt = Date.now();
+    if (!Array.isArray(state.data[toKey])) state.data[toKey] = [];
+    state.data[toKey].push(task);
+    if (state.deleted && state.deleted[task.id]) delete state.deleted[task.id];
+    persist();
+    renderAll();
+    showToast("已移到 " + shortDate(toKey));
+  }
+
+  function renderWeek(){
+    var board = els.weekBoard;
+    if (!board) return;
+    board.innerHTML = "";
+    if (currentLayoutId !== "week") return;
+    var start = startOfWeek(state.selectedDate);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 7; i++) {
+      var key = shiftDate(start, i);
+      var list = Array.isArray(state.data[key]) ? state.data[key] : [];
+      var done = list.filter(function(t){ return t.done; }).length;
+      var col = document.createElement("section");
+      col.className = "weekCol" + (key === state.selectedDate ? " active" : "");
+      col.dataset.date = key;
+
+      var head = document.createElement("button");
+      head.type = "button";
+      head.className = "weekColHead";
+      head.innerHTML = '<span class="weekDayName">' + weekdayName(key) + '</span><span class="weekDayNum">' + shortDate(key) + '</span><span class="weekCount">' + done + '/' + list.length + '</span>';
+      head.addEventListener("click", function(k){ return function(){ selectDate(k); }; }(key));
+      col.appendChild(head);
+
+      var listEl = document.createElement("div");
+      listEl.className = "weekTaskList";
+      if (!list.length) {
+        var empty = document.createElement("div");
+        empty.className = "weekEmpty";
+        empty.textContent = "没有安排";
+        listEl.appendChild(empty);
+      } else {
+        list.forEach(function(task){
+          var card = document.createElement("div");
+          card.className = "weekTask" + (task.done ? " done" : "") + (task.important ? " important" : "");
+          card.draggable = true;
+          card.dataset.id = task.id;
+          card.dataset.date = key;
+
+          var check = document.createElement("button");
+          check.type = "button";
+          check.className = "weekCheck";
+          check.setAttribute("aria-label", "切换完成：" + task.text);
+          check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+          check.addEventListener("click", function(ev){
+            ev.stopPropagation();
+            if (!task.done) stopTaskFocus(task);
+            task.done = !task.done;
+            task.updatedAt = Date.now();
+            persist();
+            renderAll();
+          });
+
+          var label = document.createElement("span");
+          label.className = "weekTaskText";
+          label.textContent = task.text;
+          label.title = task.text;
+          label.addEventListener("click", function(ev){
+            ev.stopPropagation();
+            selectDate(card.dataset.date);
+          });
+
+          card.appendChild(check);
+          card.appendChild(label);
+          card.addEventListener("dragstart", function(ev){
+            ev.dataTransfer.effectAllowed = "move";
+            ev.dataTransfer.setData("text/plain", JSON.stringify({ id: task.id, dateKey: card.dataset.date }));
+            card.classList.add("dragging");
+          });
+          card.addEventListener("dragend", function(){ card.classList.remove("dragging"); });
+          listEl.appendChild(card);
+        });
+      }
+      col.appendChild(listEl);
+
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "weekAdd";
+      add.textContent = "+ 添加";
+      add.addEventListener("click", function(k){
+        return function(){
+          selectDate(k);
+          setTimeout(function(){ try { els.addInput.focus(); } catch (err) {} }, 30);
+        };
+      }(key));
+      col.appendChild(add);
+
+      col.addEventListener("dragover", function(ev){ ev.preventDefault(); this.classList.add("dropTarget"); });
+      col.addEventListener("dragleave", function(){ this.classList.remove("dropTarget"); });
+      col.addEventListener("drop", function(ev){
+        ev.preventDefault();
+        this.classList.remove("dropTarget");
+        var raw = "";
+        try { raw = ev.dataTransfer.getData("text/plain"); } catch (err) {}
+        var info = null;
+        try { info = JSON.parse(raw); } catch (err) {}
+        if (info && info.id && info.dateKey) moveTaskToDate(info.id, info.dateKey, this.dataset.date);
+      });
+      frag.appendChild(col);
+    }
+    board.appendChild(frag);
+  }
+
+  function renderRail(){
+    var list = tasksFor(state.selectedDate);
+    var total = list.length;
+    var done = list.filter(function(t){ return t.done; }).length;
+    var pending = total - done;
+    var focus = 0;
+    list.forEach(function(t){ focus += taskFocusSeconds(t); });
+    if (els.railDone) els.railDone.textContent = done + "/" + total;
+    if (els.railBarFill) els.railBarFill.style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+    if (els.railMeta) els.railMeta.textContent = pending + " 条未完成 · " + formatFocusText(focus) + "专注";
   }
 
   function renderTasks(){
@@ -3747,6 +4430,8 @@ html.mobileMode .saveState{font-size:9.5px}
     renderDate();
     renderStats();
     renderTasks();
+    renderWeek();
+    renderRail();
     renderTrend();
     updateSaveState();
     requestFitHeight();
@@ -3959,6 +4644,7 @@ html.mobileMode .saveState{font-size:9.5px}
     if (action === "background") els.backgroundFile.click();
     if (action === "backgroundReset") resetBackground();
     if (action === "theme") openThemeModal();
+    if (action === "templates") openTemplateModal();
     if (action === "rollover") openRolloverModal();
     if (action === "copyToday") copySummary("today");
     if (action === "copyWeek") copySummary("week");
@@ -4018,6 +4704,83 @@ html.mobileMode .saveState{font-size:9.5px}
     els.batchAdd.disabled = lines.length === 0;
   }
 
+  // 模板：班会/交接班、SOP 变更、设备点检
+  function buildTemplateGrid(){
+    var html = "";
+    TASK_TEMPLATES.forEach(function(tpl){
+      var steps = tpl.checklist.slice(0, 3).map(function(step){
+        return '<span class="templateStep">' + step + '</span>';
+      }).join("");
+      if (tpl.checklist.length > 3) steps += '<span class="templateStep">+' + (tpl.checklist.length - 3) + '</span>';
+      html += '<div class="templateCard">' +
+        '<span class="templateIcon">' + tpl.icon + '</span>' +
+        '<div class="templateBody"><span class="templateName">' + tpl.name + '</span>' +
+        '<span class="templateDesc">' + tpl.desc + '</span>' +
+        '<div class="templateSteps">' + steps + '</div></div>' +
+        '<button class="templateUse" type="button" data-use-template="' + tpl.id + '">使用</button></div>';
+    });
+    els.templateGrid.innerHTML = html;
+  }
+
+  function openTemplateModal(){
+    if (!els.templateGrid.children.length) buildTemplateGrid();
+    els.templateModal.hidden = false;
+    notifyHost("modalOpen");
+  }
+
+  function closeTemplateModal(){
+    var wasOpen = els.templateModal && !els.templateModal.hidden;
+    if (els.templateModal) els.templateModal.hidden = true;
+    if (wasOpen) notifyHost("modalClose");
+  }
+
+  function applyTemplate(id){
+    var tpl = null;
+    TASK_TEMPLATES.forEach(function(item){ if (item.id === id) tpl = item; });
+    if (!tpl) return;
+    var list = tasksFor(state.selectedDate);
+    var title = String(tpl.title || tpl.name).replace("{date}", shortDate(state.selectedDate));
+    var checklist = (tpl.checklist || []).map(function(text){
+      return { id: uid(), text: text, done: false };
+    });
+    var task = createTask(title, {
+      note: tpl.note || "",
+      checklist: checklist,
+      important: tpl.id === "sop"
+    });
+    list.unshift(task);
+    persist();
+    closeTemplateModal();
+    renderAll();
+    showToast("已按「" + tpl.name + "」新建，检查清单可直接勾选");
+  }
+
+  els.templateGrid.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-use-template]");
+    if (!btn) return;
+    applyTemplate(btn.getAttribute("data-use-template"));
+  });
+  els.templateClose.addEventListener("click", closeTemplateModal);
+  els.templateCancel.addEventListener("click", closeTemplateModal);
+  els.templateModal.addEventListener("click", function(ev){
+    if (ev.target === els.templateModal) closeTemplateModal();
+  });
+
+  // 工作台右侧快捷模板与布局切换
+  if (els.railLayouts) {
+    els.railLayouts.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-layout-id]");
+      if (!btn) return;
+      applyLayout(btn.getAttribute("data-layout-id"), true);
+    });
+  }
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest(".railAction[data-template-id]");
+    if (!btn) return;
+    applyTemplate(btn.getAttribute("data-template-id"));
+  });
+
+  // 批量粘贴多条任务
   function openBatchModal(prefill){
     els.batchInput.value = String(prefill || "");
     updateBatchCount();
@@ -4149,11 +4912,24 @@ html.mobileMode .saveState{font-size:9.5px}
     for (var i = 0; i < cards.length; i++) {
       cards[i].classList.toggle("active", cards[i].getAttribute("data-theme-id") === currentThemeId);
     }
+    var current = THEMES.filter(function(t){ return t.id === currentThemeId; })[0];
+    if (els.themeCurrentLabel) els.themeCurrentLabel.textContent = "当前：" + (current ? current.name : "自定义");
+  }
+
+  function buildLayoutGrid(){
+    var html = "";
+    LAYOUTS.forEach(function(l){
+      html += '<button class="layoutCard" type="button" data-layout-id="' + l.id + '">' +
+        '<strong>' + l.name + '</strong><small>' + l.desc + '</small></button>';
+    });
+    els.layoutGrid.innerHTML = html;
   }
 
   function openThemeModal(){
     if (!els.themeGrid.children.length) buildThemeGrid();
+    if (!els.layoutGrid.children.length) buildLayoutGrid();
     refreshThemeActive();
+    updateLayoutUI();
     els.themeModal.hidden = false;
     notifyHost("modalOpen");
   }
@@ -4168,6 +4944,11 @@ html.mobileMode .saveState{font-size:9.5px}
     if (!btn) return;
     applyTheme(btn.getAttribute("data-theme-id"), true);
     refreshThemeActive();
+  });
+  els.layoutGrid.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-layout-id]");
+    if (!btn) return;
+    applyLayout(btn.getAttribute("data-layout-id"), true);
   });
   els.themeClose.addEventListener("click", closeThemeModal);
   els.themeDone.addEventListener("click", closeThemeModal);
@@ -4981,7 +5762,7 @@ html.mobileMode .saveState{font-size:9.5px}
       data[k] = n.data[k].slice().sort(function(a,b){
         return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
       }).map(function(t){
-        return [t.id, t.text, t.done ? 1 : 0, t.important ? 1 : 0, t.rolledFrom, t.note, t.link, t.focusTotal, t.updatedAt];
+        return [t.id, t.text, t.done ? 1 : 0, t.important ? 1 : 0, t.rolledFrom, t.note, t.link, t.focusTotal, t.updatedAt, (t.checklist || []).map(function(c){ return [c.id, c.text, c.done ? 1 : 0]; })];
       });
     });
     var del = {};
@@ -5049,6 +5830,8 @@ html.mobileMode .saveState{font-size:9.5px}
     state.deleted = p.deleted || {};
     state.dataUpdatedAt = Number(p.updatedAt) || Date.now();
     state.settings = p.settings || state.settings;
+    state.layout = state.layout || "workbench";
+    state.settings.layout = state.layout;
     state.settingsUpdatedAt = Number(p.settings.updatedAt) || 0;
     state.resetAt = Number(p.resetAt) || 0;
     try { applyTheme(p.settings.theme || "tech", false); } catch (err) {}
@@ -5469,6 +6252,7 @@ html.mobileMode .saveState{font-size:9.5px}
   }
   applyAppVersion();
   hydrateData(function(){
+    state.booted = true;
     var rolled = rolloverIfNeeded();
     renderAll();
     if (state.storageMode === "local" && !MOBILE_MODE) {
