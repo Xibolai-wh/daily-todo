@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.0">
+<meta name="app-version" content="1.1.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -2176,7 +2176,7 @@ html.mobileMode .saveState{font-size:9.5px}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.0</span>
+        <span class="appVersion" data-app-version>v1.1.1</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
       <div class="liveClock" aria-label="当前时间">
@@ -2280,7 +2280,7 @@ html.mobileMode .saveState{font-size:9.5px}
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.0</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.1</span></div>
       </div>
     </footer>
   </main>
@@ -2311,7 +2311,7 @@ html.mobileMode .saveState{font-size:9.5px}
       <li><span class="stepNum">14</span><span>菜单「视觉主题…」提供 12 套配色（含精密仪表盘、经典暖调，以及深海蓝、石墨灰、青瓷绿、酒红、深林、雾紫、海盐、碳黑、砂丘、暮橙），点一下即时生效并自动记住，任务和布局不变。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.0</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.1</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2466,7 +2466,7 @@ html.mobileMode .saveState{font-size:9.5px}
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.0";
+  var APP_VERSION = "1.1.1";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
@@ -4582,14 +4582,7 @@ html.mobileMode .saveState{font-size:9.5px}
     if (earliest < floorKey) earliest = floorKey;
 
     stopAllFocus();
-    var moved = 0;
-    keys.forEach(function(k){
-      if (k < earliest) return;
-      var bucket = state.data[k];
-      if (Array.isArray(bucket)) {
-        bucket.forEach(function(t){ if (t && !t.done) moved++; });
-      }
-    });
+    var movedIds = {};
     var key = earliest;
     while (key < today) {
       var nextKey = shiftDate(key, 1);
@@ -4600,22 +4593,67 @@ html.mobileMode .saveState{font-size:9.5px}
         list.forEach(function(t){ if (t && !t.done) pending.push(t); else keep.push(t); });
         if (pending.length) {
           var target = tasksFor(nextKey);
+          var existing = {};
+          target.forEach(function(t){ if (t && t.id) existing[t.id] = true; });
           pending.forEach(function(task){
-            state.deleted[task.id] = Date.now();
-            target.push(createTask(task.text, {
-              important: !!task.important,
-              rolledFrom: task.rolledFrom || key,
-              note: task.note || "",
-              link: task.link || "",
-              focusTotal: task.focusTotal || 0
-            }));
+            movedIds[task.id] = true;
+            // 同一个任务沿用它自己的 id，跨设备/跨存档同步时才能按 id 合并，不会重复
+            if (existing[task.id]) return;
+            task.rolledFrom = task.rolledFrom || key;
+            task.updatedAt = Date.now();
+            task.focusStartedAt = 0;
+            target.push(task);
+            existing[task.id] = true;
           });
           state.data[key] = keep;
         }
       }
       key = nextKey;
     }
-    return moved;
+    return Object.keys(movedIds).length;
+  }
+
+  // 同一任务被多次顺延后可能留下内容相同的副本，保留最早的一条并给副本打删除标记
+  function dedupeRolledTasks(){
+    var changed = 0;
+    Object.keys(state.data).forEach(function(dateKey){
+      var list = state.data[dateKey];
+      if (!Array.isArray(list)) return;
+      var seen = {};
+      var keep = [];
+      list.forEach(function(task){
+        if (!task || task.done || !task.rolledFrom) { keep.push(task); return; }
+        var key = [task.text || "", task.rolledFrom || "", task.note || "", task.link || ""].join("\u0001");
+        if (seen[key] !== undefined) {
+          var prev = keep[seen[key]];
+          if ((task.createdAt || 0) < (prev.createdAt || 0)) {
+            state.deleted[prev.id] = Date.now();
+            task.focusTotal = Math.max(Number(task.focusTotal) || 0, Number(prev.focusTotal) || 0);
+            task.important = !!(task.important || prev.important);
+            keep[seen[key]] = task;
+          } else {
+            state.deleted[task.id] = Date.now();
+            prev.focusTotal = Math.max(Number(prev.focusTotal) || 0, Number(task.focusTotal) || 0);
+            prev.important = !!(prev.important || task.important);
+          }
+          changed++;
+          return;
+        }
+        seen[key] = keep.length;
+        keep.push(task);
+      });
+      if (keep.length !== list.length) state.data[dateKey] = keep;
+    });
+    return changed;
+  }
+
+  // 只在确实有任务被移动或清理时落盘，避免无意义的写文件
+  function rolloverIfNeeded(){
+    var deduped = dedupeRolledTasks();
+    var rolled = autoRolloverUnfinished();
+    deduped += dedupeRolledTasks();
+    if (rolled || deduped) persist();
+    return rolled;
   }
 
   // 未完成事项顺延到指定日期（缺省次日），并在新任务上保留来源日期
@@ -4636,18 +4674,20 @@ html.mobileMode .saveState{font-size:9.5px}
     var label = (nextDate.getMonth()+1) + "月" + nextDate.getDate() + "日";
 
     var target = tasksFor(nextKey);
+    var existing = {};
+    target.forEach(function(t){ if (t && t.id) existing[t.id] = true; });
     stopAllFocus();
     pending.forEach(function(task){
-      state.deleted[task.id] = Date.now();
-      target.push(createTask(task.text, {
-        important: !!task.important,
-        rolledFrom: task.rolledFrom || fromKey,
-        note: task.note || "",
-        link: task.link || "",
-        focusTotal: task.focusTotal || 0
-      }));
+      // 沿用原任务 id，避免同一条任务因多次顺延被复制成多条
+      if (existing[task.id]) return;
+      task.rolledFrom = task.rolledFrom || fromKey;
+      task.updatedAt = Date.now();
+      task.focusStartedAt = 0;
+      target.push(task);
+      existing[task.id] = true;
     });
     state.data[fromKey] = list.filter(function(t){ return t.done; });
+    dedupeRolledTasks();
     persist();
     clearSearchView();
     state.filter = "all";
@@ -4681,23 +4721,27 @@ html.mobileMode .saveState{font-size:9.5px}
     renderAll();
   }
 
-  // 跨日处理
+  // 跨日处理：定时器、窗口重新可见、页面恢复时都检查一次
   var currentToday = todayKey();
+  function resumeDayCheck(){
+    if (!state.booted) return 0;
+    var nowToday = todayKey();
+    if (nowToday === currentToday) return 0;
+    var wasToday = state.selectedDate === currentToday;
+    stopAllFocus();
+    var rolled = rolloverIfNeeded();
+    if (wasToday || rolled) state.selectedDate = nowToday;
+    renderAll();
+    if (rolled) showToast("已自动顺延 " + rolled + " 条未完成任务到今天");
+    currentToday = nowToday;
+    return rolled;
+  }
   function tick(){
     renderClock();
     refreshFocusLabels();
-    var nowToday = todayKey();
-    if (nowToday !== currentToday) {
-      stopAllFocus();
-      autoRolloverUnfinished();
-      persist();
-      if (state.selectedDate === currentToday) {
-        state.selectedDate = nowToday;
-        renderAll();
-      }
-      currentToday = nowToday;
-    }
+    resumeDayCheck();
   }
+  window.resumeDailyCheck = resumeDayCheck;
 
   // ===== 云同步（Supabase）=====
   var CLOUD_CFG_KEY = "daily-todo-panel.cloud.v1";
@@ -5174,6 +5218,15 @@ html.mobileMode .saveState{font-size:9.5px}
         var remoteSig = remote ? payloadSignature(remote) : "";
         var mergedSig = payloadSignature(merged);
         applyCloudPayload(merged);
+        var deduped = dedupeRolledTasks();
+        var rolled = autoRolloverUnfinished();
+        deduped += dedupeRolledTasks();
+        if (rolled || deduped) {
+          saveLocalData();
+          renderAll();
+          merged = buildCloudPayload();
+          mergedSig = payloadSignature(merged);
+        }
         if (!remote || remoteSig !== mergedSig) return cloudPush(merged);
         return true;
       })
@@ -5383,9 +5436,13 @@ html.mobileMode .saveState{font-size:9.5px}
     if (!document.hidden) cloudSync();
   }, 30000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden) cloudSync();
+    if (!document.hidden) {
+      resumeDayCheck();
+      cloudSync();
+    }
   });
-  window.addEventListener("focus", function(){ cloudSync(); });
+  window.addEventListener("focus", function(){ resumeDayCheck(); cloudSync(); });
+  window.addEventListener("pageshow", function(){ resumeDayCheck(); });
   window.addEventListener("online", function(){
     cloudState.error = "";
     cloudState.retryDelay = 0;
@@ -5412,8 +5469,7 @@ html.mobileMode .saveState{font-size:9.5px}
   }
   applyAppVersion();
   hydrateData(function(){
-    var rolled = autoRolloverUnfinished();
-    if (rolled) persist();
+    var rolled = rolloverIfNeeded();
     renderAll();
     if (state.storageMode === "local" && !MOBILE_MODE) {
       showToast("存档服务未启动，先暂存在浏览器");
