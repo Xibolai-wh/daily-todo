@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.5">
+<meta name="app-version" content="1.1.6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -2564,6 +2564,65 @@ html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
   body.layoutWorkbench .board{display:flex;width:min(94vw,640px)}
   body.layoutWorkbench .workRail{display:none!important}
 }
+/* ===== 1.1.6 桌面端可读性修正 ===== */
+/* 主题规则会覆盖 .board 背景；这里最后统一把背景图透出来。 */
+html:not(.mobileMode) body.hasCustomBg .board,
+html:not(.mobileMode) body[data-theme].hasCustomBg .board,
+html:not(.mobileMode) body.techSkin.hasCustomBg .board{
+  background:linear-gradient(152deg,rgba(9,20,23,.54) 0%,rgba(8,17,20,.60) 46%,rgba(5,12,15,.68) 100%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.08) !important;
+  backdrop-filter:blur(18px) saturate(1.08) !important;
+}
+html:not(.mobileMode) body[data-theme="paper"].hasCustomBg .board{
+  background:linear-gradient(152deg,rgba(250,246,237,.76) 0%,rgba(246,240,230,.82) 46%,rgba(240,232,218,.86) 100%) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.03) !important;
+  backdrop-filter:blur(20px) saturate(1.03) !important;
+}
+html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
+  background:rgba(0,0,0,.82) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.05) !important;
+  backdrop-filter:blur(20px) saturate(1.05) !important;
+}
+
+/* 630px 左右的桌面挂件：7 列会把任务名压到 2–4 个字，改成 4+3 两行。 */
+@media (min-width:560px) and (max-width:900px){
+  html:not(.mobileMode) body.layoutWeek .weekBoard{
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-rows:repeat(2,200px);
+    grid-auto-rows:200px;
+    gap:8px;
+    min-height:0;
+    overflow-y:auto;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekCol{
+    grid-column:span 3;
+    min-height:0;
+    height:200px;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekCol:nth-child(n+5){
+    grid-column:span 4;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekTaskText{
+    font-size:11.5px;
+    line-height:1.45;
+    -webkit-line-clamp:3;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekTask{
+    grid-template-columns:14px minmax(0,1fr);
+    gap:6px;
+    padding:6px;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekColHead{
+    padding:9px 10px 8px;
+  }
+  html:not(.mobileMode) body.layoutWeek .weekDayNum{font-size:11px}
+  html:not(.mobileMode) body.layoutWeek .weekTaskList{padding:6px}
+  html:not(.mobileMode) body.layoutWeek .weekAdd{
+    margin:0 6px 6px;
+    padding:5px;
+    font-size:10px;
+  }
+}
 </style>
 </head>
 <body class="refine">
@@ -2574,7 +2633,7 @@ html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.5</span>
+        <span class="appVersion" data-app-version>v1.1.6</span>
         <span class="layoutBadge" id="layoutBadge">工作台</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
@@ -2705,7 +2764,7 @@ html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.5</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.6</span></div>
       </div>
     </footer>
   </main>
@@ -2737,7 +2796,7 @@ html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
       <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.5</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.6</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2912,7 +2971,7 @@ html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.5";
+  var APP_VERSION = "1.1.6";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
