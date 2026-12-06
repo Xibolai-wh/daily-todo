@@ -8,15 +8,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.3">
+<meta name="app-version" content="1.1.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
 <script>
 (function(){
   var s = location.search;
-  if (/[?&]widget=1(?:&|$)/.test(s)) document.documentElement.className += " widgetMode";
-  if (/[?&]mobile=1(?:&|$)/.test(s)) document.documentElement.className += " mobileMode";
+  var ua = navigator.userAgent || "";
+  var mobileUA = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+  if (/[?&]widget=1(?:&|$)/.test(s)) document.documentElement.classList.add("widgetMode");
+  if (/[?&]mobile=1(?:&|$)/.test(s) || (mobileUA && !/[?&]desktop=1(?:&|$)/.test(s))) document.documentElement.classList.add("mobileMode");
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23132624'/%3E%3Cpath d='M18 34l9 9 19-22' fill='none' stroke='%23D9A15B' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -923,6 +925,19 @@ body.taskDragging *{user-select:none !important;cursor:grabbing !important}
   color:var(--muted);
   letter-spacing:.04em;
 }
+.emptySync{
+  margin-top:14px;
+  padding:8px 13px;
+  border:1px solid var(--accent);
+  border-radius:var(--radius);
+  background:transparent;
+  color:var(--accent);
+  font:inherit;
+  font-size:11px;
+  letter-spacing:.04em;
+  cursor:pointer;
+}
+.emptySync:hover{background:rgba(var(--accent-rgb),.12)}
 
 /* ===== 添加任务 ===== */
 .addForm{
@@ -2491,7 +2506,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.3</span>
+        <span class="appVersion" data-app-version>v1.1.4</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
       <div class="liveClock" aria-label="当前时间">
@@ -2621,7 +2636,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.3</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.4</span></div>
       </div>
     </footer>
   </main>
@@ -2653,7 +2668,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
       <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.3</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.4</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2828,7 +2843,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.3";
+  var APP_VERSION = "1.1.4";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
@@ -3244,6 +3259,13 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
 
   function hasData(obj){
     return !!obj && typeof obj === "object" && Object.keys(obj).length > 0;
+  }
+
+  function hasAnyTasks(obj){
+    if (!obj || typeof obj !== "object") return false;
+    return Object.keys(obj).some(function(k){
+      return Array.isArray(obj[k]) && obj[k].length > 0;
+    });
   }
 
   function loadLocalData(){
@@ -3767,7 +3789,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
     if (MOBILE_MODE) {
       state.storageMode = "local";
       state.remoteReady = false;
-      state.data = hasData(local) ? local : {};
+      state.data = hasAnyTasks(local) ? local : {};
       state.storageOK = saveLocalData();
       done();
       return;
@@ -4295,10 +4317,14 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
       } else if (state.filter !== "all" && tasksFor(state.selectedDate).length) {
         var filterName = state.filter === "pending" ? "未完成" : "重要";
         empty.innerHTML = '<div class="emptyRule"></div><p class="emptyTitle">没有「' + filterName + '」任务</p><p class="emptyHint">切换回「全部」查看今天的所有安排</p>';
+      } else if (MOBILE_MODE && !cloudSignedIn() && !hasAnyTasks(state.data)) {
+        empty.innerHTML = '<div class="emptyRule"></div><p class="emptyTitle">手机还没同步电脑数据</p><p class="emptyHint">登录电脑上的同一个账号，任务、主题和背景会自动同步</p><button class="emptySync" id="emptySyncBtn" type="button">登录同步</button>';
       } else {
         empty.innerHTML = '<div class="emptyRule"></div><p class="emptyTitle">今天还没有安排</p><p class="emptyHint">在下方写下第一件要做的事</p>';
       }
       els.taskList.appendChild(empty);
+      var emptySyncBtn = empty.querySelector("#emptySyncBtn");
+      if (emptySyncBtn) emptySyncBtn.addEventListener("click", openCloudModal);
       return;
     }
     var frag = document.createDocumentFragment();
@@ -6145,7 +6171,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
     updateCloudUI();
     if (cloudSignedIn()) {
       cloudSync();
-    } else if (MOBILE_MODE && !hasData(state.data)) {
+    } else if (MOBILE_MODE && !hasAnyTasks(state.data)) {
       setTimeout(openCloudModal, 350);
     }
   }
