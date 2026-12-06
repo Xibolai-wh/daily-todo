@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.6">
+<meta name="app-version" content="1.1.7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -2623,7 +2623,42 @@ html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
     font-size:10px;
   }
 }
+
+/* ===== 1.1.7 背景图铺满与两侧余条修正 ===== */
+/* 有背景图时，桌面小组件的聚焦/周计划使用整窗玻璃，
+   同一张背景图从面板后面完整铺开，不再只在左右两侧露出窄条。 */
+html.widgetMode body.hasCustomBg.layoutFocus .board,
+html.widgetMode body.hasCustomBg.layoutWeek .board{
+  width:100vw!important;
+  max-width:100vw!important;
+  height:100vh!important;
+  max-height:100vh!important;
+  margin:0!important;
+  border-radius:0!important;
+  border-left:0!important;
+  border-right:0!important;
+}
+html:not(.mobileMode) body.hasCustomBg .board,
+html:not(.mobileMode) body[data-theme].hasCustomBg .board,
+html:not(.mobileMode) body.techSkin.hasCustomBg .board{
+  background:linear-gradient(152deg,rgba(9,20,23,.34) 0%,rgba(8,17,20,.40) 50%,rgba(5,12,15,.48) 100%)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.08)!important;
+  backdrop-filter:blur(8px) saturate(1.08)!important;
+}
+html:not(.mobileMode) body.hasCustomBg .taskText,
+html:not(.mobileMode) body.hasCustomBg .taskMeta,
+html:not(.mobileMode) body.hasCustomBg .listHead,
+html:not(.mobileMode) body.hasCustomBg .brandSub,
+html:not(.mobileMode) body.hasCustomBg .filterBtn{
+  text-shadow:0 1px 2px rgba(0,0,0,.50);
+}
+html:not(.mobileMode) body.hasCustomBg .customBg::after{
+  background:
+    linear-gradient(90deg,rgba(3,12,16,.05) 0%,rgba(3,12,16,0) 48%,rgba(3,12,16,.04) 100%),
+    linear-gradient(180deg,rgba(3,12,16,0) 0%,rgba(3,12,16,.10) 100%)!important;
+}
 </style>
+
 </head>
 <body class="refine">
 <div class="customBg" id="customBg" hidden aria-hidden="true"></div>
@@ -2633,7 +2668,7 @@ html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.6</span>
+        <span class="appVersion" data-app-version>v1.1.7</span>
         <span class="layoutBadge" id="layoutBadge">工作台</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
@@ -2764,7 +2799,7 @@ html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.6</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.7</span></div>
       </div>
     </footer>
   </main>
@@ -2796,7 +2831,7 @@ html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
       <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.6</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.7</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2971,7 +3006,7 @@ html:not(.mobileMode) body[data-theme="contrast"].hasCustomBg .board{
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.6";
+  var APP_VERSION = "1.1.7";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
