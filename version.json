@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "versionCode": 110,
-  "build": "2026-12-04",
+  "version": "1.1.1",
+  "versionCode": 111,
+  "build": "2026-12-06",
   "channel": "stable",
-  "notes": "版本单一来源、自动发布与自检、PWA 更新提示、云同步断网重试、安卓 APK 版本补齐"
+  "notes": "修复跨日顺延触发与存档服务自恢复，服务改为无黑框启动，清理重复任务"
 }
