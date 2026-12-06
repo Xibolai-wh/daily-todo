@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.4">
+<meta name="app-version" content="1.1.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -98,8 +98,8 @@ body::after{
   position:absolute;
   inset:0;
   background:
-    linear-gradient(90deg,rgba(3,12,16,.30) 0%,rgba(3,12,16,.10) 34%,rgba(3,12,16,.02) 62%,rgba(3,12,16,.08) 100%),
-    linear-gradient(180deg,rgba(3,12,16,.06) 0%,rgba(3,12,16,.18) 100%);
+    linear-gradient(90deg,rgba(3,12,16,.18) 0%,rgba(3,12,16,.06) 34%,rgba(3,12,16,.01) 62%,rgba(3,12,16,.10) 100%),
+    linear-gradient(180deg,rgba(3,12,16,.04) 0%,rgba(3,12,16,.16) 100%);
 }
 .customBg[hidden]{display:none}
 .desk{
@@ -133,9 +133,20 @@ body::after{
 }
 body.hasCustomBg .board{
   background:
-    linear-gradient(152deg,rgba(16,38,44,.83) 0%,rgba(12,30,36,.86) 46%,rgba(8,22,27,.89) 100%);
-  -webkit-backdrop-filter:blur(18px) saturate(1.04);
-  backdrop-filter:blur(18px) saturate(1.04);
+    linear-gradient(152deg,rgba(14,34,39,.62) 0%,rgba(10,27,32,.68) 46%,rgba(7,21,25,.74) 100%);
+  -webkit-backdrop-filter:blur(26px) saturate(1.12);
+  backdrop-filter:blur(26px) saturate(1.12);
+}
+body[data-theme="paper"].hasCustomBg .board{
+  background:
+    linear-gradient(152deg,rgba(250,246,237,.76) 0%,rgba(246,240,230,.82) 46%,rgba(240,232,218,.86) 100%);
+  -webkit-backdrop-filter:blur(24px) saturate(1.03);
+  backdrop-filter:blur(24px) saturate(1.03);
+}
+body[data-theme="contrast"].hasCustomBg .board{
+  background:rgba(0,0,0,.82);
+  -webkit-backdrop-filter:blur(22px) saturate(1.05);
+  backdrop-filter:blur(22px) saturate(1.05);
 }
 .board::before{  content:"";
   position:absolute;
@@ -214,6 +225,20 @@ body.hasCustomBg .board{
   flex:0 0 auto;
   transform:translateY(-1px);
   margin-left:-5px;
+}
+.layoutBadge{
+  flex:0 0 auto;
+  padding:3px 7px;
+  border:1px solid rgba(var(--accent-rgb),.38);
+  border-radius:999px;
+  color:var(--accent);
+  background:rgba(var(--accent-rgb),.055);
+  font-family:var(--font-num);
+  font-size:9px;
+  line-height:1;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  transform:translateY(-1px);
 }
 .liveClock{
   display:flex;
@@ -1451,12 +1476,12 @@ html:not(.mobileMode) .installSheet{display:none!important}
 }
 /* ===== 桌面小组件模式 ===== */
 html.widgetMode body{overflow:hidden;background:#071419}
-html.widgetMode .desk{inset:0;display:block}
+html.widgetMode .desk{inset:0;display:flex;justify-content:center;align-items:flex-start}
 html.widgetMode .board{
   width:100vw;
   height:100vh;
   max-height:100vh;
-  margin:0;
+  margin:0 auto;
   padding:18px 20px 14px;
   border:0;
   border-top:3px solid var(--accent);
@@ -2145,16 +2170,17 @@ html.mobileMode .board{
 }
 html.mobileMode .board::after{display:none}
 html.mobileMode body.hasCustomBg .board{
-  background-color:rgba(6,19,15,.45);
-  background-image:linear-gradient(152deg,rgba(18,38,30,.04),rgba(6,19,15,.18));
-  -webkit-backdrop-filter:blur(18px) saturate(1.08);
-  backdrop-filter:blur(18px) saturate(1.08);
+  background-color:rgba(6,19,15,.58);
+  background-image:linear-gradient(152deg,rgba(18,38,30,.08),rgba(6,19,15,.28));
+  -webkit-backdrop-filter:blur(22px) saturate(1.08);
+  backdrop-filter:blur(22px) saturate(1.08);
 }
 html.mobileMode .customBg::after{
   background:linear-gradient(180deg,rgba(3,12,16,.08),rgba(3,12,16,.22));
 }
 html.mobileMode .brandSub{display:none}
 html.mobileMode .appVersion{font-size:9px;padding:2px 5px;letter-spacing:.04em}
+html.mobileMode .layoutBadge{font-size:8px;padding:2px 5px;letter-spacing:.03em}
 html.mobileMode .footerHint{display:none}
 html.mobileMode .taskList{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html.mobileMode .task{grid-template-columns:42px minmax(0,1fr) 27px 27px 32px 32px;min-height:56px}
@@ -2224,7 +2250,7 @@ body[data-theme="paper"] .modalCard{background:var(--panel-solid)}
 body[data-theme="paper"] .customBg::after{background:linear-gradient(90deg,rgba(250,245,235,.18),rgba(250,245,235,.02))}
 
 /* 布局：今日聚焦 */
-body.layoutFocus .board{width:min(560px,44vw)}
+body.layoutFocus .board{width:min(560px,calc(100vw - 48px))}
 body.layoutFocus .trendStrip{display:none}
 body.layoutFocus .brandSub{display:none}
 body.layoutFocus .dayNum{font-size:72px}
@@ -2332,7 +2358,7 @@ body.layoutWeek .weekBoard{display:grid}
   display:none;
   flex:1 1 auto;
   min-height:240px;
-  grid-template-columns:repeat(7,minmax(96px,1fr));
+  grid-template-columns:repeat(7,minmax(64px,1fr));
   gap:7px;
   padding:12px 0 8px;
   overflow:auto;
@@ -2475,13 +2501,55 @@ body[data-theme="paper"] .taskCheckItem.done .taskCheckText{color:#5f6d65}
 .templateUse:hover{background:rgba(var(--accent-rgb),.12)}
 
 html.mobileMode body.layoutWorkbench .board,
-html.mobileMode body.layoutWeek .board{display:flex;width:100%;height:auto}
+html.mobileMode body.layoutWeek .board,
+html.mobileMode body.layoutFocus .board{display:flex;width:100vw;height:100dvh;max-height:100dvh;margin:0}
 html.mobileMode .workRail,
 html.mobileMode .weekBoard{display:none!important}
-html.mobileMode body.layoutWeek .trendStrip{display:grid!important}
-html.mobileMode body.layoutWeek .listHead{display:flex!important}
-html.mobileMode body.layoutWeek .taskList{display:block!important}
+
+/* 手机工作台：把右侧概览压成可横滑的三块摘要 */
+html.mobileMode body.layoutWorkbench .workRail{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  flex:0 0 auto;
+  gap:6px;
+  padding:8px 0 2px;
+  border-left:0;
+  overflow:visible;
+}
+html.mobileMode body.layoutWorkbench .workRail .railBlock{
+  min-width:0;
+  padding:7px 8px;
+}
+html.mobileMode body.layoutWorkbench .workRail .railBig{font-size:20px}
+html.mobileMode body.layoutWorkbench .workRail .railAction{font-size:8.5px;padding:5px 5px;white-space:normal}
+html.mobileMode body.layoutWorkbench .workRail .railLayouts{gap:2px}
+html.mobileMode body.layoutWorkbench .workRail .railLayouts button{font-size:7.5px;padding:4px 0}
 html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
+
+/* 手机周计划：7 天改成纵向卡片，逐日查看 */
+html.mobileMode body.layoutWeek .trendStrip,
+html.mobileMode body.layoutWeek .listHead,
+html.mobileMode body.layoutWeek .searchRow,
+html.mobileMode body.layoutWeek .taskList,
+html.mobileMode body.layoutWeek .workRail{display:none!important}
+html.mobileMode body.layoutWeek .weekBoard{
+  display:grid!important;
+  grid-template-columns:1fr;
+  grid-auto-rows:auto;
+  flex:1 1 auto;
+  min-height:0;
+  gap:8px;
+  padding:8px 0 10px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+html.mobileMode body.layoutWeek .weekCol{min-height:0}
+html.mobileMode body.layoutWeek .weekTaskList{overflow:visible}
+html.mobileMode body.layoutWeek .weekTaskText{font-size:12px}
+html.mobileMode body.layoutWeek .weekColHead{padding:10px 9px}
+html.mobileMode body.layoutWeek .weekEmpty{font-size:10.5px}
+html.mobileMode body.layoutWeek .addForm{flex:0 0 auto}
 
 @media (max-width:760px){
   body.layoutFocus .board{width:min(94vw,560px)}
@@ -2506,7 +2574,8 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.4</span>
+        <span class="appVersion" data-app-version>v1.1.5</span>
+        <span class="layoutBadge" id="layoutBadge">工作台</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
       <div class="liveClock" aria-label="当前时间">
@@ -2636,7 +2705,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.4</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.5</span></div>
       </div>
     </footer>
   </main>
@@ -2668,7 +2737,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
       <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.4</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.5</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -2843,7 +2912,7 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.4";
+  var APP_VERSION = "1.1.5";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
@@ -3203,6 +3272,10 @@ html.mobileMode body.layoutWorkbench .taskList{flex:1 1 auto}
     ["layoutFocus","layoutWorkbench","layoutWeek"].forEach(function(name){
       document.body.classList.toggle(name, name === cls);
     });
+    document.body.setAttribute("data-layout", layout.id);
+    var badge = document.getElementById("layoutBadge");
+    if (badge) badge.textContent = layout.name;
+    try { document.title = "每日待办 " + APP_VERSION_LABEL + " · " + layout.name; } catch (err) {}
     var cards = document.querySelectorAll("[data-layout-id]");
     for (var i = 0; i < cards.length; i++) {
       cards[i].classList.toggle("active", cards[i].getAttribute("data-layout-id") === layout.id);
