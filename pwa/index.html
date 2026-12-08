@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="每日待办">
-<meta name="app-version" content="1.1.9">
+<meta name="app-version" content="1.1.10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>每日待办</title>
@@ -1490,7 +1490,14 @@ html.widgetMode .board{
 }
 html.widgetMode .board::after{display:none}
 html.widgetMode .topbar{cursor:move;user-select:none}
-html.widgetMode .taskList{flex:1 1 auto}
+/* v1.1.10：桌面窗口高度固定，任务超出时只在列表内部滚动 */
+html.widgetMode .taskList{
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
 html.widgetMode .footerHint{display:none}
 html.widgetMode .footerRight{margin-left:auto}
 
@@ -2000,16 +2007,6 @@ body[data-theme] .toast{
 .themeDot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
 .themeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* ===== 视觉精修：层级、圆角、悬停、趋势条 ===== */
-html.measuring .board{
-  height:auto !important;
-  max-height:none !important;
-  min-height:0 !important;
-}
-html.measuring .taskList{
-  flex:0 0 auto !important;
-  overflow:visible !important;
-  max-height:none !important;
-}
 body.refine .taskText{
   font-size:15px;
   font-weight:500;
@@ -2706,7 +2703,7 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
       <div class="brand">
         <span class="brandMark" aria-hidden="true"></span>
         <span class="brandName">每日待办</span>
-        <span class="appVersion" data-app-version>v1.1.9</span>
+        <span class="appVersion" data-app-version>v1.1.10</span>
         <span class="layoutBadge" id="layoutBadge">工作台</span>
         <span class="brandSub">LOCAL LEDGER · 本机任务台</span>
       </div>
@@ -2837,7 +2834,7 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
         <div class="menuSep"></div>
         <button class="menuItem danger" type="button" data-action="clearDone">清空已完成</button>
         <div class="menuSep"></div>
-        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.9</span></div>
+        <div class="menuVersion"><span>每日待办</span><span data-app-version>v1.1.10</span></div>
       </div>
     </footer>
   </main>
@@ -2869,7 +2866,7 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
       <li><span class="stepNum">15</span><span>菜单「从模板新建…」内置班会/交接班、SOP 变更、设备点检 3 个模板，会生成带检查清单的任务；清单可直接勾选，适合交接、受控文件流程和开机点检。</span></li>
     </ol>
     <p class="modalNote">任何时候按 Ctrl+Alt+T 可呼出面板并聚焦输入框。任务左侧的六点手柄可上下拖动排序；在筛选或搜索结果中拖动会暂停，避免改变原日期顺序。不要再用 Lively 加载同一页面，否则会出现两个重叠面板；托盘菜单里的「开机自动启动」可控制登录后是否自动打开。</p>
-    <p class="modalVersion">每日待办 <span data-app-version>v1.1.9</span> · 电脑端 / 手机端共用同一版本号</p>
+    <p class="modalVersion">每日待办 <span data-app-version>v1.1.10</span> · 电脑端 / 手机端共用同一版本号</p>
   </div>
 </div>
 
@@ -3044,7 +3041,7 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
   var BG_MAX_SIDE = 2560;
   var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   var MOBILE_MODE = document.documentElement.classList.contains("mobileMode");
-  var APP_VERSION = "1.1.9";
+  var APP_VERSION = "1.1.10";
   var APP_VERSION_LABEL = "v" + APP_VERSION;
   var state = {
     selectedDate: "",
@@ -4665,7 +4662,6 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
     renderRail();
     renderTrend();
     updateSaveState();
-    requestFitHeight();
   }
 
   function hideToast(){
@@ -5237,31 +5233,6 @@ html:not(.mobileMode) .menuPanel::-webkit-scrollbar-track{background:transparent
   function notifyHost(action){
     if (!window.chrome || !window.chrome.webview) return;
     try { window.chrome.webview.postMessage({ type:"host", action:action }); } catch (err) {}
-  }
-
-  var fitTimer = 0;
-  function requestFitHeight(){
-    if (!document.documentElement.classList.contains("widgetMode")) return;
-    clearTimeout(fitTimer);
-    fitTimer = setTimeout(applyFitHeight, 90);
-  }
-
-  function computeBoardHeight(){
-    var board = document.querySelector(".board");
-    if (!board) return 0;
-    var root = document.documentElement;
-    root.classList.add("measuring");
-    var h = Math.ceil(board.getBoundingClientRect().height);
-    root.classList.remove("measuring");
-    return h;
-  }
-  function applyFitHeight(){
-    if (!window.chrome || !window.chrome.webview) return;
-    var h = computeBoardHeight();
-    var dpr = window.devicePixelRatio || 1;
-    h = Math.ceil(h * dpr);
-    if (h < 240) h = 240;
-    try { window.chrome.webview.postMessage({ type:"fit", height:h }); } catch (err) {}
   }
 
   function openTaskDetail(task){
