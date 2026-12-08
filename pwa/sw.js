@@ -1,4 +1,4 @@
-const VERSION = "1.1.11";
+const VERSION = "1.1.12";
 const CACHE = "daily-todo-shell-v" + VERSION;
 const SHELL = [
   "./index.html",
